@@ -92,5 +92,10 @@ export async function initializeSettings() {
     }
 }
 const savedMarkdown = readStorage(markdownKey);
-if (savedMarkdown !== null) input.value = savedMarkdown;
+const editedBeforeInit = input.dataset.editedBeforeInit === 'true' || input.value !== input.defaultValue;
+if (editedBeforeInit) {
+    writeStorage(markdownKey, input.value);
+} else if (savedMarkdown !== null) {
+    input.value = savedMarkdown;
+}
 input.addEventListener('input', () => writeStorage(markdownKey, input.value));
