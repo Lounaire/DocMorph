@@ -4,44 +4,98 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DocMorph — Рабочая область</title>
-    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', path='/print.css') }}">
+    <link id="theme-stylesheet" rel="stylesheet" href="{{ url_for('static', path='/themes/paper.css') }}">
+    <style id="highlight-css"></style>
 </head>
 <body class="workspace-page">
     <header class="workspace-header">
         <a href="/" class="back-link">DocMorph</a>
         <div class="sidebar-controls">
-            <button id="toggle-left-sidebar" type="button">Настройки</button>
-            <button id="toggle-right-sidebar" type="button">Шаблоны</button>
+            <button id="download-pdf" type="button">Скачать PDF</button>
+            <button id="toggle-left-sidebar" type="button" aria-controls="left-sidebar" aria-expanded="false">Настройки</button>
+            <button id="toggle-right-sidebar" type="button" aria-controls="right-sidebar" aria-expanded="false">Шаблоны</button>
         </div>
     </header>
 
     <main class="workspace-layout">
-        <aside id="left-sidebar" class="sidebar left-sidebar is-open">
-            <h2>Ручные настройки</h2>
-            <p>Здесь будут стили, шрифты, отступы, размеры текста и другие параметры.</p>
+        <button class="sidebar-scrim" type="button" aria-label="Закрыть панель" hidden></button>
+        <aside id="left-sidebar" class="sidebar left-sidebar" aria-hidden="true" inert>
+            <h2>Настройки документа</h2>
+            <form id="settings-form" class="settings-form">
+                <label>Страница <select name="page_size"><option>A4</option><option>Letter</option></select></label>
+                <label>Ориентация <select name="orientation"><option value="portrait">Книжная</option><option value="landscape">Альбомная</option></select></label>
+                <fieldset><legend>Поля, мм</legend>
+                    <label>Сверху <input name="margin_top" type="number" min="5" max="50" value="20" required></label>
+                    <label>Справа <input name="margin_right" type="number" min="5" max="50" value="18" required></label>
+                    <label>Снизу <input name="margin_bottom" type="number" min="5" max="50" value="20" required></label>
+                    <label>Слева <input name="margin_left" type="number" min="5" max="50" value="18" required></label>
+                </fieldset>
+                <label>Шрифт <select name="font_family"><option value="sans">Без засечек</option><option value="serif">С засечками</option><option value="mono">Моноширинный</option></select></label>
+                <label>Кегль, pt <input name="font_size_pt" type="number" min="8" max="18" value="11" required></label>
+                <label>Межстрочный интервал <input name="line_height" type="number" min="1.1" max="2.2" step="any" value="1.5" required></label>
+                <label>Тема <select name="theme" id="theme-select"></select></label>
+                <label><input name="toc" type="checkbox"> Оглавление</label>
+                <label><input name="page_numbers" type="checkbox" checked> Нумерация страниц</label>
+                <label>Верхний колонтитул <input name="header_text" maxlength="120"></label>
+                <label>Нижний колонтитул <input name="footer_text" maxlength="120"></label>
+                <label>Название <input name="title" maxlength="200"></label>
+                <label>Автор <input name="author" maxlength="120"></label>
+                <button type="reset">Сбросить настройки</button>
+            </form>
         </aside>
 
+        <div class="workspace-content">
+        <div class="mobile-tabs" role="tablist" aria-label="Рабочая область">
+            <button type="button" id="editor-tab" role="tab" aria-selected="true" aria-controls="editor-panel">Редактор</button>
+            <button type="button" id="preview-tab" role="tab" aria-selected="false" aria-controls="preview-panel" tabindex="-1">Предпросмотр</button>
+        </div>
         <section class="editor-preview">
-            <div class="panel editor-panel">
-                <h2>Markdown</h2>
+            <div id="editor-panel" class="panel editor-panel" role="tabpanel" aria-labelledby="editor-tab">
+                <div class="editor-toolbar"><h2>Markdown</h2>
+                    <button id="open-md" type="button">Открыть .md</button><input id="file-input" type="file" accept=".md,.markdown,text/markdown" hidden>
+                    <button id="export-md" type="button">Сохранить .md</button><button id="clear-md" type="button">Очистить</button></div>
+                <label class="visually-hidden" for="markdown-input">Текст Markdown</label>
                 <textarea id="markdown-input" class="markdown-input" placeholder="# Напишите ваш markdown здесь..."># Пример заголовка
 
 Тут будет ваш markdown-текст.</textarea>
             </div>
 
-            <div class="panel preview-panel">
-                <h2>Предпросмотр</h2>
-                <div id="preview-output" class="preview-output"></div>
-                <!-- Сейчас предпросмотр рендерится как HTML. Для PDF замените этот блок на embed/iframe с PDF blob URL или URL файла PDF. -->
+            <div id="preview-panel" class="panel preview-panel" role="tabpanel" aria-labelledby="preview-tab">
+                <div class="preview-toolbar">
+                    <h2>Предпросмотр</h2>
+                    <div class="preview-modes" role="group" aria-label="Режим предпросмотра">
+                        <button id="preview-flow" type="button" aria-pressed="true">Текст</button>
+                        <button id="preview-pages" type="button" aria-pressed="false">Страницы PDF</button>
+                    </div>
+                </div>
+                <div id="preview-header" class="preview-running-text" hidden></div>
+                <article id="preview-output" class="preview-output document"></article>
+                <div id="preview-footer" class="preview-running-text" hidden></div>
+                <div id="preview-pdf-container" class="preview-pdf-container" hidden>
+                    <div class="pdf-zoom" aria-label="Масштаб страниц">
+                        <button id="pdf-zoom-out" type="button" aria-label="Уменьшить страницы">−</button>
+                        <span id="pdf-zoom-value" aria-live="polite">100%</span>
+                        <button id="pdf-zoom-in" type="button" aria-label="Увеличить страницы">+</button>
+                    </div>
+                    <div id="preview-pdf" class="preview-pages" aria-label="Страницы документа"></div>
+                    <a id="preview-pdf-link" target="_blank" rel="noopener">Открыть PDF в новой вкладке</a>
+                </div>
+                <span id="preview-status" role="status" aria-live="polite"></span>
             </div>
         </section>
+        </div>
 
-        <aside id="right-sidebar" class="sidebar right-sidebar">
+        <aside id="right-sidebar" class="sidebar right-sidebar" aria-hidden="true" inert>
             <h2>Галерея шаблонов</h2>
-            <p>Здесь будет список готовых шаблонов стилей.</p>
+            <div id="theme-gallery" class="theme-gallery" role="group" aria-label="Темы оформления"></div>
         </aside>
     </main>
 
-    <script src="/static/app.js"></script>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <script src="{{ url_for('static', path='/vendor/purify.min.js') }}"></script>
+    <script src="{{ url_for('static', path='/vendor/pdf.min.js') }}"></script>
+    <script type="module" src="{{ url_for('static', path='/js/app.js') }}"></script>
 </body>
 </html>

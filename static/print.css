@@ -1,0 +1,7 @@
+.document { font-family: "DejaVu Sans", sans-serif; font-size: 11pt; line-height: 1.5; color: #2f2a2a; overflow-wrap: break-word; }
+.document h1, .document h2, .document h3 { line-height: 1.2; }
+.document pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 1em; background: #f6f2ec; }
+.document table { width: 100%; border-collapse: collapse; }
+.document th, .document td { border: 1px solid #d9cfc3; padding: 0.4em; text-align: left; }
+.document blockquote { border-left: 3px solid #b88d7a; padding-left: 1em; margin-left: 0; }
+.document a { color: #a9745d; }

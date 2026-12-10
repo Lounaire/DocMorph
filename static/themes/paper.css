@@ -1,0 +1,4 @@
+.document { background: #fffdfb; }
+.document h1, .document h2, .document h3 { color: #1f1a17; }
+.document th { background: #efe9e0; }
+.document code { font-family: 'DejaVu Sans Mono', monospace; }

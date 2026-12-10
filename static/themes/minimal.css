@@ -1,0 +1,5 @@
+.document { background: #fff; color: #222; }
+.document h1, .document h2, .document h3 { color: #111; }
+.document a { color: #333; }
+.document th { background: #eee; }
+.document blockquote { border-color: #555; }

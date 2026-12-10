@@ -1,0 +1,9 @@
+.document { background: #202630; color: #f0f3f7; }
+.document h1, .document h2, .document h3 { color: #fff; }
+.document a { color: #a9c7ff; }
+.document th { background: #374557; }
+.document td, .document th { border-color: #657185; }
+.document code { background: #303b4b; color: #f0f3f7; }
+.document pre { background: #f6f2ec; color: #222; }
+.document pre code { background: transparent; color: #222; }
+.document blockquote { border-color: #92b8ff; }
